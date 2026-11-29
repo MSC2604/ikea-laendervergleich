@@ -66,7 +66,8 @@ export default {
       const existing = await env.DB.prepare("SELECT version FROM ikea_sync WHERE id = ?").bind(id).first();
       if (!existing) {
         if (expectedVersion !== 0) return json({ error: "Version conflict", conflict: true }, 409);
-        await env.DB.prepare("INSERT OR IGNORE INTO ikea_sync (id, payload, version, updated_at) VALUES (?, ?, 1, ?)").bind(id, serialized, now).run();
+        const inserted = await env.DB.prepare("INSERT OR IGNORE INTO ikea_sync (id, payload, version, updated_at) VALUES (?, ?, 1, ?)").bind(id, serialized, now).run();
+        if (!inserted.meta?.changes) return json({ error: "Version conflict", conflict: true }, 409);
       } else {
         const result = await env.DB.prepare("UPDATE ikea_sync SET payload = ?, version = version + 1, updated_at = ? WHERE id = ? AND version = ?").bind(serialized, now, id, expectedVersion).run();
         if (!result.meta?.changes) return json({ error: "Version conflict", conflict: true }, 409);
