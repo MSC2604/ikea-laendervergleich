@@ -174,8 +174,11 @@ function addFoundProduct(countryId){
    return;
   }
   syncStatus('Gespeichert: '+renderedCount+' Artikel in '+country.name+'.');
-  document.getElementById('cart-item-'+countryId+'-'+(nextCart.length-1))?.scrollIntoView({behavior:'smooth',block:'center'});
-  alert('Gespeichert: '+item.name+' · '+country.name+' · '+renderedCount+' Artikel im Warenkorb.');
+  const addedCard=document.getElementById('cart-item-'+countryId+'-'+(nextCart.length-1));
+  const countrySection=document.getElementById('country-'+countryId);
+  if(addedCard)addedCard.scrollIntoView({behavior:'auto',block:'center'});
+  else if(countrySection)countrySection.scrollIntoView({behavior:'auto',block:'start'});
+  syncStatus('Im Warenkorb sichtbar: '+item.name+' · '+country.name+' · '+renderedCount+' Artikel.');
  }catch(error){
   syncStatus('Artikel gespeichert; Anzeige-Fehler: '+(error?.message||'unbekannt'));
   alert('Der Artikel wurde im Gerätespeicher abgelegt. Bei der Aktualisierung der Anzeige ist ein Fehler aufgetreten: '+(error?.message||'unbekannt')+'. Bitte Seite einmal neu laden.');
